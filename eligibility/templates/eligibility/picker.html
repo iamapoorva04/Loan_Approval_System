@@ -1,0 +1,16 @@
+{% extends "eligibility/base.html" %}
+{% block content %}
+<h1 class="rise">Choose a loan type</h1>
+<p class="lead rise">Pick a loan to check your eligibility against typical Indian lending criteria.</p>
+<div class="grid">
+  {% for key, cfg in loan_types.items %}
+    <a class="loan-card glass rise" href="{% url 'check' key %}">
+      <h2>{{ cfg.name }}</h2>
+      <p class="blurb">{{ cfg.blurb }}</p>
+      <div class="chips">
+        {% for chip in cfg.chips %}<span class="chip">{{ chip }}</span>{% endfor %}
+      </div>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

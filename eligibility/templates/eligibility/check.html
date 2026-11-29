@@ -1,0 +1,77 @@
+{% extends "eligibility/base.html" %}
+{% load indian %}
+{% block content %}
+<h1 class="rise">{{ cfg.name }}</h1>
+<p class="lead rise">{{ cfg.form_hint }}</p>
+
+<form method="post" class="card glass rise">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors|striptags }}</div>{% endif %}
+
+  <div class="form-grid">
+    {% for field in form %}{% if not field.field.optional %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}<div class="error">{{ field.errors|striptags }}</div>{% endif %}
+      </div>
+    {% endif %}{% endfor %}
+  </div>
+
+  {% if cfg.uses_ml %}
+  <details class="optional" {% if form.is_bound %}open{% endif %}>
+    <summary>Optional: add your assets for an ML-based indicator</summary>
+    <p class="hint">Fill in all four asset values (enter 0 if you have none) to also see what a model trained on a public dataset makes of your profile.</p>
+    <div class="form-grid">
+      {% for field in form %}{% if field.field.optional %}
+        <div class="field">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.errors %}<div class="error">{{ field.errors|striptags }}</div>{% endif %}
+        </div>
+      {% endif %}{% endfor %}
+    </div>
+  </details>
+  {% endif %}
+
+  <button class="btn" type="submit">Check eligibility</button>
+</form>
+
+{% if result %}
+<section class="result card glass rise">
+  <span class="verdict {% if result.failed_checks %}fail{% else %}pass{% endif %}">{{ result.verdict }}</span>
+  <div class="emi">{{ result.rules.headline_value|inr }}<small> / month</small></div>
+  <div class="lead">{{ result.rules.headline_label }}</div>
+  <ul class="checks">
+    {% for c in result.rules.checks %}
+      <li class="{% if c.passed %}ok{% else %}no{% endif %}">
+        <span class="icon">{% if c.passed %}✓{% else %}✗{% endif %}</span>
+        <div>
+          <div class="name">{{ c.name }}</div>
+          <div class="detail">{{ c.detail }}</div>
+          {% if c.tip %}<div class="tip"><strong>How to fix:</strong> {{ c.tip }}</div>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if result.rules.notes %}
+  <ul class="notes">
+    {% for n in result.rules.notes %}<li>{{ n }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if result.ml_label %}
+  <div class="ml">
+    <div class="ml-head">ML indicator
+      <span class="ml-badge {% if result.ml_label == 'Likely' %}good{% elif result.ml_label == 'Unlikely' %}weak{% else %}mid{% endif %}">{{ result.ml_label }}</span>
+    </div>
+    <p class="detail">A model trained on a public dataset rates profiles like yours as <strong>{{ result.ml_label|lower }}</strong> to be approved. In that dataset the CIBIL score drove almost every decision, so treat this as a rough signal. The criteria above are what decide eligibility here.</p>
+    {% if result.out_of_range_labels %}
+      <p class="warn">Heads up: your {{ result.out_of_range_labels|join:", " }} fall outside the range the model was trained on, so this indicator is less reliable.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

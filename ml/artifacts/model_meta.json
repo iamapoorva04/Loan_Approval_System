@@ -1,0 +1,58 @@
+{
+  "features": [
+    "no_of_dependents",
+    "education",
+    "self_employed",
+    "income_annum",
+    "loan_amount",
+    "loan_term",
+    "cibil_score",
+    "residential_assets_value",
+    "commercial_assets_value",
+    "luxury_assets_value",
+    "bank_asset_value"
+  ],
+  "sklearn_version": "1.9.1",
+  "pandas_version": "3.1.1",
+  "numpy_version": "2.5.5",
+  "test_roc_auc": 0.9989,
+  "test_accuracy": 0.9836,
+  "train_ranges": {
+    "no_of_dependents": [
+      0.0,
+      5.0
+    ],
+    "income_annum": [
+      200000.0,
+      9900000.0
+    ],
+    "loan_amount": [
+      300000.0,
+      39500000.0
+    ],
+    "loan_term": [
+      2.0,
+      20.0
+    ],
+    "cibil_score": [
+      300.0,
+      900.0
+    ],
+    "residential_assets_value": [
+      0.0,
+      29100000.0
+    ],
+    "commercial_assets_value": [
+      0.0,
+      19400000.0
+    ],
+    "luxury_assets_value": [
+      300000.0,
+      39200000.0
+    ],
+    "bank_asset_value": [
+      0.0,
+      14700000.0
+    ]
+  }
+}
